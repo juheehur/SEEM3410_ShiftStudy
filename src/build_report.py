@@ -2,8 +2,11 @@
 Run: python src/build_report.py -> report/SEEM3410_Report.html, report/SEEM3410_Report.pdf
 """
 import json
+import math
 import subprocess
 from pathlib import Path
+
+import pandas as pd
 
 import config as C
 from inputs import read
@@ -104,6 +107,86 @@ def validation_table():
         role = "fitted" if r["role"] == "fitted" else "validation"
         out.append(f"<tr><td>{name}</td><td>{fmt(r['observed'])}</td><td>{fmt(r['simulated'])}</td><td>{role}</td></tr>")
     return "\n".join(out)
+
+
+# ----------------------------------------------------------------------------- appendix tables
+def threshold_table():
+    """Table A1: REF minus P3 (points) by review time and volume, plus B0 utilisation at 35 min."""
+    vols = sorted({t["volume"] for t in THR})
+    effs = sorted({t["effort"] for t in THR})
+    head = "<tr><th>REF − P3, points</th>" + "".join(f"<th>{x:g}× ({x * ups_wk:.0f})</th>" for x in vols) + "</tr>"
+    rows = [head]
+    for e in effs:
+        cells = []
+        for x in vols:
+            t = thr(e, x)
+            txt = f"{pts(t['ref_minus_p3'])} ± {pts(t['ref_minus_p3_hw'], sign=False)}"
+            cells.append(f"<td><b>{txt}</b></td>" if t["ref_minus_p3"] > 0 else f"<td>{txt}</td>")
+        rows.append(f"<tr><td>Review {e * C.REVIEW_MIN:.0f} min</td>{''.join(cells)}</tr>")
+    rows.append("<tr><td>B0 utilisation, 35 min</td>"
+                + "".join(f"<td>{thr(1.0, x)['util_B0']:.2f}</td>" for x in vols) + "</tr>")
+    return "\n".join(rows)
+
+
+def assumptions_table():
+    """Table A3: each assumption, how it was tested and the P3 gain (points) under the test."""
+    g = lambda sc: pts(sens(sc, "P3"))
+    ev_sim = pct(val["Manjeso decisions on weekday evenings"]["simulated"], 0)
+    ev_obs = pct(val["Manjeso decisions on weekday evenings"]["observed"], 0)
+    rows = [
+        ("Review effort", f"{B['handling_mean_min']:.0f} min per upload (company figure)", "3.5 and 52 min",
+         f"{g('review 3.5 min (click time only)')} and {g('review 52 min (x1.5)')}"),
+        ("Holds", f"Calibrated: {pct(B['hold_p'], 0)} / {pct(B['hold_p_final'], 0)} held, {B['hold_mean_h']:.0f} h",
+         "Halved; company’s 32%", f"{g('fewer holds (-50%)')} and {g('company hold estimate (32%, 2.75 d)')}"),
+        ("Sitting gap", f"Calibrated: {B['gap_mean_h']:g} h", "Twice as long", g("sittings half as often")),
+        ("Evening catch-up", f"Evening decisions: {ev_sim} vs {ev_obs} observed", "Not testable", "–"),
+        ("Informal checks", "Same in every policy", "Removed", g("no informal checks")),
+        ("Advertisers", "Independent of Manjeso’s speed", "50% slower", g("advertiser 50% slower")),
+        ("Volume", f"{ups_wk:.0f} uploads a week (9-week window)", "×1.5 and ×2",
+         f"{g('volume x1.5')} and {g('volume x2')}"),
+        ("Holidays, pay", "Not modelled", "Not tested", "–"),
+    ]
+    out = ["<tr><th style='width:18%'>Item</th><th style='width:37%'>Assumption</th>"
+           "<th style='width:23%'>Test</th><th>P3 gain, pts</th></tr>"]
+    out += [f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in rows]
+    return "\n".join(out), pts(sens("base (calibrated)", "P3")), pts(sens("volume x2", "REF"))
+
+
+def cleaning_table():
+    """Table A4: rows left after each cleaning step (review-time and creator-rework samples)."""
+    ex = pd.read_csv(C.PROC / "normal" / "exclusion_summary.csv", encoding="utf-8-sig")
+    out = ["<tr><th>Step</th><th>Removed</th><th>Remaining</th></tr>"]
+    for table, label in [("service_times (review time)", "Review-time sample"),
+                         ("revision_times (creator rework)", "Creator-rework sample")]:
+        out.append(f"<tr><td colspan='3'><i>{label}</i></td></tr>")
+        for r in ex[ex["table"] == table].itertuples():
+            rule = r.rule[0].upper() + r.rule[1:]
+            removed = "–" if r.step == 0 else f"{r.removed:,}"
+            out.append(f"<tr><td>{rule}</td><td>{removed}</td><td>{r.remaining:,}</td></tr>")
+    return "\n".join(out)
+
+
+def calibration_table():
+    """Table A2: the eight fitted quantiles, observed vs simulated (hours)."""
+    qs = ["p25", "p50", "p75", "p90"]
+    out = ["<tr><th>Time to Manjeso decision (h), observed / simulated</th>"
+           + "".join(f"<th>{q}</th>" for q in qs) + "</tr>"]
+    for cls, label in [("conti", "Scripts/sketches"), ("final", "Finals")]:
+        cells = "".join(f"<td>{val[f'Manjeso decision time, {cls} {q} (h)']['observed']:.1f} / "
+                        f"{val[f'Manjeso decision time, {cls} {q} (h)']['simulated']:.1f}</td>" for q in qs)
+        out.append(f"<tr><td>{label}</td>{cells}</tr>")
+    return "\n".join(out)
+
+
+GRID = cal["grid"]
+N_COMBOS = math.prod(len(x) for x in GRID.values())
+A2_ROWS, P3_BASE, REF_X2 = assumptions_table()
+
+
+def grid_range(key, unit=""):
+    xs = GRID[key]
+    fmt = (lambda x: f"{x * 100:g}%") if unit == "%" else (lambda x: f"{x:g}{unit}")
+    return f"{fmt(min(xs))}–{fmt(max(xs))} ({len(xs)} values)"
 
 
 INPUTS = f"""
@@ -214,6 +297,9 @@ pre {{ font: 11pt/1.25 Menlo, Consolas, monospace; background: #f6f6f4; padding:
 .small {{ font-size: 11pt; }}
 ul {{ margin: 0 0 5pt 14pt; padding: 0; }} li {{ margin: 0 0 2pt; }}
 code {{ font-size: 11pt; }}
+.num td:not(:first-child), .num th:not(:first-child) {{ text-align: right; white-space: nowrap; }}
+ol.refs {{ margin: 0 0 5pt 18pt; padding: 0; }} ol.refs li {{ margin: 0 0 2pt; text-align: left; }}
+h3 {{ font: bold 11pt Helvetica, Arial, sans-serif; margin: 6pt 0 2pt; break-after: avoid; }}
 </style></head><body>
 
 <h1>Same Hours, Different Shifts: Simulating the Creative-Review Desk at Manjeso</h1>
@@ -243,13 +329,14 @@ resubmissions are part of the observed upload stream.</p>
 single-approval rule for scripts and sketches.</p>
 
 <h2>2 Data and input analysis</h2>
-<p><b>Data.</b> Manjeso extracted record-level data from its production database for 1 July – 29 November 2026 (KST):
+<p><b>Data.</b> Manjeso extracted record-level data from its production database [6] for 1 July – 29 November 2026 (KST):
 684 creator assignments, 2,324 review rows and 7,231 events, with pseudonymous IDs. We model the current regime only,
 uploads from 23 September (n = {A['n_uploads']}). Rates use the eight full weeks from 28 September. No row was deleted;
 the cleaning step marks samples with flags. Timing samples exclude decisions recorded with the "confirm all steps" button
 (its time stamp is the late recording, not the review) and decisions on versions already replaced by a newer upload.
 They also exclude durations under 1 minute or over 14 days, which the company attributes to accidental or missed
-clicks, and the contest and reuse modes, which have no review step. Calibration targets also exclude waits that touch a
+clicks, and the contest and reuse modes, which have no review step (Table A4 gives the sample left after each step).
+Calibration targets also exclude waits that touch a
 weekday holiday (24–25 Sep, 5 and 9 Oct). Table 1 marks each input as observed, a company figure, calibrated or assumed.</p>
 <table class="small"><tr><th style="width:15%">Input</th><th style="width:18%">Source</th><th style="width:37%">Distribution or rule</th><th>Parameters</th></tr>
 {INPUTS}</table>
@@ -259,15 +346,15 @@ piecewise-constant Poisson rate by weekday and hour. Weekly volume swings with c
 {min(A['weekly_uploads'])} to {max(A['weekly_uploads'])} uploads), far more than Poisson allows, so each simulated
 week draws its multiplier from the observed weeks. Advertiser delay depends on when the upload arrives (Figure 1b), so it
 is resampled within three upload-time buckets rather than fitted by one distribution. Manjeso decisions come in sittings:
-{pct(H['share_gaps_under_2min'], 0)} of consecutive decisions are less than 2 minutes apart. The gaps inside a sitting
-fit a Gamma distribution best (AIC {fits['gamma']['aic']:.1f}, KS {fits['gamma']['ks_stat']:.3f}; Weibull
+{pct(H['share_gaps_under_2min'], 0)} of consecutive decisions are less than 2 minutes apart. Fitted by maximum likelihood
+with SciPy [4], the gaps inside a sitting fit a Gamma distribution best (AIC {fits['gamma']['aic']:.1f}, KS {fits['gamma']['ks_stat']:.3f}; Weibull
 {fits['weibull']['aic']:.1f}, exponential {fits['exponential']['aic']:.1f}, lognormal {fits['lognormal']['aic']:.1f}).
 We keep that shape but scale the mean to the company's figure of 35 minutes of review per upload, because a click is not
 the whole review.</p>
 <p><b>Calibration and validation.</b> Two behaviours are not recorded: how often reviewers return to the queue, and how
 many uploads they deliberately leave for later (holds), for example to wait for the advertiser. We grid-searched the
-gap between sittings, the hold share for scripts/sketches and for finals, and the mean hold time (256 combinations,
-10 replications each). The loss was the squared log error of the 25th, 50th, 75th and 90th percentiles of upload-to-Manjeso
+gap between sittings, the hold share for scripts/sketches and for finals, and the mean hold time ({N_COMBOS} combinations,
+{C.CALIB_REPS} replications each; grid and fitted quantiles in Appendix A2). The loss was the squared log error of the 25th, 50th, 75th and 90th percentiles of upload-to-Manjeso
 decision time for both classes (n = {TG['internal_wait_by_class_h']['conti']['n']} and
 {TG['internal_wait_by_class_h']['final']['n']}). The best gap is the smallest tried ({B['gap_mean_h']} h): with 35-minute
 reviews, reviewers effectively work the queue throughout their shift, and the gap barely matters (Section 6). The
@@ -281,10 +368,10 @@ and is slightly conservative.</p>
 <p class="cap"><b>Table 2.</b> Calibration and validation; simulated values are means of 30 fresh replications.</p>
 <figure><img src="../figures/fig_inputs.png" alt="Input analysis figure"></figure>
 <p class="cap"><b>Figure 1.</b> (a) Uploads per hour (8 full weeks). (b) Advertiser delay by upload time.
-(c) Observed vs simulated time to Manjeso decision. (d) Welch plot of the weekly mean decision time from an empty start.</p>
+(c) Observed vs simulated time to Manjeso decision. (d) Welch plot [2] of the weekly mean decision time from an empty start.</p>
 
 <h2>3 Discrete-event simulation model and implementation</h2>
-<p>The model is an event-scheduling simulation in Python 3.12 (standard-library heap plus NumPy), with time in minutes
+<p>The model is an event-scheduling simulation [1, 5] in Python 3.12 (standard-library heap plus NumPy [3]), with time in minutes
 from Monday 00:00. The state is Manjeso's FIFO queue, a list of uploads on hold, each reviewer's status (on shift, in a
 sitting, busy) and, for every upload, its class, advertiser decision time, review time, hold end, Manjeso decision and
 stage decision. The events and their effects are:</p>
@@ -306,9 +393,10 @@ rotas, which make some of them redundant.</p>
 <p class="left"><b>Uncertainty and comparison.</b> Replication <i>r</i> of every policy uses child <i>r</i> of
 <code>SeedSequence(34102026).spawn(30)</code>, split into six streams: arrivals, advertiser, review time, holds,
 informal checks and sitting gaps. Everything that does not depend on the policy is drawn before the run, so all policies
-in a replication see identical uploads (common random numbers). We report each policy's mean over 30 replications with a
-95% t-interval, and the paired difference from B0 within each replication with its own interval. Figure 1d shows no
-start-up trend after the first week, because the queue empties every week, so two warm-up weeks are ample. A 26-week
+in a replication see identical uploads (common random numbers [1]). We report each policy's mean over 30 replications with a
+95% t-interval, and the paired difference from B0 within each replication with its own interval [1]. The Welch plot
+(Figure 1d) [2] shows no start-up trend after the first week, because the queue empties every week, so two warm-up weeks
+are ample. A 26-week
 window holds about {ups_wk * 26:,.0f} uploads per replication. With 30 replications the half-width is about
 ±{pts(S['B0']['within_sla']['hw'], sign=False)} points for a level and ±0.1–0.2 points for a paired difference,
 small next to the gaps between policies.</p>
@@ -355,7 +443,7 @@ The ranking changes only when demand outgrows two reviewers. At double volume th
 {pts(sens('volume x2', 'REF'), sign=False)} points against {pts(sens('volume x2', 'P3'), sign=False)} for P3, and with
 52-minute reviews on top, {pts(sens('volume x2 + review x1.5', 'REF'), sign=False)} points against
 {pts(sens('volume x2 + review x1.5', 'P3'))}.</p>
-<p>Figure 3b locates that threshold. At 35 minutes per upload, hiring overtakes the rota between 1.5× today's volume
+<p>Figure 3b and Table A1 locate that threshold. At 35 minutes per upload, hiring overtakes the rota between 1.5× today's volume
 ({pts(t35_15['ref_minus_p3'])} ± {pts(t35_15['ref_minus_p3_hw'], sign=False)}) and 1.75×
 ({pts(t35_175['ref_minus_p3'])} ± {pts(t35_175['ref_minus_p3_hw'], sign=False)}). That is about
 {t35_15['volume'] * ups_wk:.0f}–{t35_175['volume'] * ups_wk:.0f} uploads a week, where B0's paid utilisation reaches
@@ -376,10 +464,51 @@ weekday evenings against {pct(val['Manjeso decisions on weekday evenings']['obse
 staff catch up in the evening in ways the model does not capture, so the evening-shift results (P1, P4) are the least
 certain. The data cover nine weeks of a regime in which volume tripled. Holidays, weekend pay and advertisers reacting
 to Manjeso's speed are not modelled. Decisions logged with the bulk button were left out of the timing samples because
-their true times are unknown.</p>
-<p class="small"><b>References.</b> Law, A. M. (2015). <i>Simulation Modeling and Analysis</i> (5th ed.). McGraw-Hill.
-· SEEM3410 lecture notes, CUHK, 2026. · Manjeso production-database extract, 1 Jul – 29 Nov 2026 (pseudonymised).
-Code and data: <code>SEEM3410_ShiftStudy</code> package, <code>python src/run_all.py</code>.</p>
+their true times are unknown. Table A3 lists each assumption and how it was tested.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Law, A. M. (2015). <i>Simulation Modeling and Analysis</i> (5th ed.). McGraw-Hill.</li>
+<li>Welch, P. D. (1983). The statistical analysis of simulation results. In S. S. Lavenberg (Ed.), <i>Computer
+Performance Modeling Handbook</i> (pp. 268–328). Academic Press.</li>
+<li>Harris, C. R., et al. (2020). Array programming with NumPy. <i>Nature</i>, 585, 357–362.</li>
+<li>Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python.
+<i>Nature Methods</i>, 17, 261–272.</li>
+<li>SEEM3410 System Modeling and Simulation, lecture notes. The Chinese University of Hong Kong, 2026–27 Term 1.</li>
+<li>Manjeso production-database extract, 1 July – 29 November 2026 (pseudonymised).</li>
+</ol>
+<p class="left">Code and data: <code>SEEM3410_ShiftStudy</code> package; <code>python src/run_all.py</code> rebuilds every
+number in this report.</p>
+
+<h2>Appendix</h2>
+<h3>A1 Hiring threshold scan</h3>
+<table class="num">{threshold_table()}</table>
+<p class="cap"><b>Table A1.</b> Third reviewer (REF) minus the Wednesday–Sunday rota (P3) in the 48-hour rate, points
+± 95% half-width, 15 replications per cell. Columns: volume as a multiple of today's, with uploads a week in brackets.
+Bold: a third reviewer is better. Utilisation: review hours ÷ paid hours under the current shifts.</p>
+
+<h3>A2 Calibration</h3>
+<p>Grid: gap between sittings {grid_range('gap_mean_h', ' h')}; share of scripts/sketches on hold
+{grid_range('hold_p', '%')}; share of finals on hold {grid_range('hold_p_final', '%')}; mean hold time
+{grid_range('hold_mean_h', ' h')}, exponential. {N_COMBOS} combinations × {C.CALIB_REPS} replications, current policy.
+Best: gap {B['gap_mean_h']:g} h, holds {pct(B['hold_p'], 0)} and {pct(B['hold_p_final'], 0)}, mean
+{B['hold_mean_h']:g} h (loss {cal['best_loss']:.3f}).</p>
+<table class="num">{calibration_table()}</table>
+<p class="cap"><b>Table A2.</b> The eight fitted quantiles; simulated values are means of 30 fresh replications. The
+median fits well; the script/sketch tail is longer and the final tail shorter than observed.</p>
+
+<h3>A3 Assumptions and limitations</h3>
+<table>{A2_ROWS}</table>
+<p class="cap"><b>Table A3.</b> P3 gain = change in the 48-hour rate against B0 under the same test, points (base
+case {P3_BASE}; 30 replications per scenario). Holds: share of scripts/sketches and of finals held, mean hold time. At
+twice today's volume a third reviewer gains {REF_X2}. Evening catch-up makes the evening shifts (P1, P4) the least certain
+results; holidays and weekend pay would add cost to P3.</p>
+
+<h3>A4 Data cleaning</h3>
+<table class="num">{cleaning_table()}</table>
+<p class="cap"><b>Table A4.</b> Rows left after each cleaning step, whole extract (1 July – 29 November 2026). No row is
+deleted; each step only marks which time stamps count as review or rework times. Outcomes (approve or revise) keep every
+decision recorded on a current version.</p>
 </body></html>"""
 
 
