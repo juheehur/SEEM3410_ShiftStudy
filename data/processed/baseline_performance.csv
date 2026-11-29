@@ -1,0 +1,57 @@
+﻿metric,value,unit,formula,numerator,denominator,sample_size,exclusions,status
+period_days,152.0,days,2026-07-01 ~ 2026-11-29 (KST),,,152,,ok
+orders_total,684.0,orders,count(ad_orders),,,684,,ok
+orders_core_review_mode,376.0,orders,"matched/bid/agency, not deleted",,,376,,ok
+order_cancellation_rate,0.0395,ratio,Deleted(unassigned) / all orders,27,684,684,,ok
+orders_open_at_snapshot,45.0,orders,ContractPending/Contracting/Contracted/InProgress at snapshot,,,684,,ok
+submissions_in_period,1495.0,submissions,"unique submission_ref, submitted in period",,,1495,,ok
+submissions_in_period_review_modes,1409.0,submissions,"same, matched/bid/agency only",,,1409,"contest, reuse",ok
+submissions_per_weekday,11.7407,submissions/day,Mon–Fri submissions / number of Mon–Fri days,1268,108,108,,ok
+submissions_per_weekend_day,5.1591,submissions/day,Sat–Sun submissions / number of Sat–Sun days,227,44,44,,ok
+resubmission_share,0.2355,ratio,resubmissions / submissions in period,352,1495,1495,,ok
+batch_arrival_share,0.1833,ratio,arrivals within 60 min of the previous one in the same campaign and stage / arrivals,274,1495,1495,,ok
+review_decisions_total,2283.0,decisions,review rows with a decision time,,,2283,,ok
+bulk_confirm_share,0.1831,ratio,staff_confirm_match_all decisions / decisions,418,2283,2283,,ok
+internal_decision_share,0.445,ratio,internal decisions / decisions,1016,2283,2283,,ok
+review_elapsed_median_min_all,1141.12,minutes,median(decision - request),,,1684,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+review_elapsed_mean_min_all,2367.0649,minutes,mean(decision - request),,,1684,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+review_elapsed_p90_min_all,5722.64,minutes,p90(decision - request),,,1684,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+review_elapsed_median_min_internal,1045.21,minutes,median(decision - request),,,837,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+review_elapsed_median_min_advertiser,1210.035,minutes,median(decision - request),,,842,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+decision_within_48h_rate,0.7536,ratio,decisions made within 48 h of request / eligible decisions,1269,1684,1684,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval",ok
+review_elapsed_median_min_normal,1210.63,minutes,"median(decision - request), normal sample",,,1570,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval, under 1 min, over 14 days",ok
+review_elapsed_mean_min_normal,2251.3128,minutes,"mean(decision - request), normal sample",,,1570,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval, under 1 min, over 14 days",ok
+review_elapsed_p90_min_normal,5650.466,minutes,"p90(decision - request), normal sample",,,1570,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval, under 1 min, over 14 days",ok
+decision_within_48h_rate_normal,0.7465,ratio,decisions made within 48 h of request / normal-sample decisions,1172,1570,1570,"no decision, contest/reuse, requested before period, bulk confirm, decided after supersede/approval, under 1 min, over 14 days",ok
+first_decision_within_48h_rate,0.7831,ratio,submissions whose first decision came within 48 h / decided submissions,863,1102,1102,"contest/reuse, undecided, first decision was a bulk confirm",ok
+revision_prob_per_decision,0.0625,ratio,revision_requested / eligible decisions,121,1935,1935,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+revision_prob_per_decision_script,0.116,ratio,revision_requested / eligible decisions (script),90,776,776,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+revision_prob_per_decision_sketch,0.0442,ratio,revision_requested / eligible decisions (sketch),27,611,611,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+revision_prob_per_decision_final,0.0073,ratio,revision_requested / eligible decisions (final),4,548,548,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+revision_prob_per_decision_internal,0.0394,ratio,revision_requested / eligible decisions (internal),36,913,913,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+revision_prob_per_decision_advertiser,0.0836,ratio,revision_requested / eligible decisions (advertiser),85,1017,1017,"no decision, contest/reuse, requested before period, decided after supersede/approval",ok
+submission_revision_rate,0.0883,ratio,submissions with ≥1 revision request / decided submissions,121,1371,1371,"contest/reuse, undecided",ok
+orders_with_revision_share,0.2386,ratio,core orders with revision_count ≥ 1 / core orders,89,373,373,"deleted, contest/reuse, started before period",ok
+revision_turnaround_median_min,259.39,minutes,median(resubmission - revision request),,,123,,ok
+revision_turnaround_mean_min,2198.098,minutes,mean(resubmission - revision request),,,123,,ok
+revision_resubmitted_rate,0.984,ratio,revision requests followed by a resubmission / revision requests,123,125,125,,ok
+revision_turnaround_median_min_normal,262.02,minutes,"median, 1 min ≤ turnaround ≤ 14 days",,,117,"not resubmitted, under 1 min, over 14 days",ok
+revision_turnaround_mean_min_normal,690.8903,minutes,"mean, 1 min ≤ turnaround ≤ 14 days",,,117,"not resubmitted, under 1 min, over 14 days",ok
+queue_awaiting_any_mean,27.3951,submissions,mean of hourly snapshots,,,3640,"contest, reuse",ok
+queue_awaiting_any_median,16.0,submissions,median of hourly snapshots,,,3640,"contest, reuse",ok
+queue_awaiting_any_p90,87.0,submissions,p90 of hourly snapshots,,,3640,"contest, reuse",ok
+queue_awaiting_any_max,112.0,submissions,max of hourly snapshots,,,3640,"contest, reuse",ok
+queue_awaiting_internal_mean,33.372,submissions,mean of hourly snapshots,,,3640,"contest, reuse",ok
+lead_time_median_h_created_to_final_approved,451.1217,hours,median(created → final_approved),,,298,"deleted, contest/reuse, started before period, event missing",ok
+lead_time_median_h_created_to_delivered,451.1217,hours,median(created → delivered),,,298,"deleted, contest/reuse, started before period, event missing",ok
+lead_time_median_h_created_to_published,302.5304,hours,median(created → published),,,130,"deleted, contest/reuse, started before period, event missing",ok
+lead_time_median_h_created_to_final_approved_reliable,251.4289,hours,"median(created → final approved), final approval not a bulk confirm",,,61,as above + final approval by bulk confirm,ok
+on_time_rate_final_deadline,0.1429,ratio,completed ≤ allowed final deadline / orders with both,22,154,154,"deleted, contest/reuse, deadline or completion missing",ok
+on_time_rate_final_deadline_excl_bulk,0.2353,ratio,"same, orders whose final approval was not a bulk confirm",4,17,17,as above + final approval by bulk confirm (completion time recorded late),small_sample
+delay_hours_mean_when_late,252.7182,hours,mean(delay) over late orders,,,132,,ok
+on_time_rate_first_final_submission_asset,0.125,ratio,first final submission ≤ delivery deadline / asset orders with both,15,120,120,"pa orders, missing",ok
+final_approval_by_bulk_share,0.633,ratio,core orders whose final approval was a bulk confirm / core orders,238,376,376,,ok
+creator_acceptance_time,,,accepted_at not recorded,,,0,,not_extractable
+active_review_minutes,,,active work time not recorded,,,0,,not_extractable
+review_wait_before_start,,,review_started_at not recorded,,,0,,not_extractable
+original_deadline_adherence,,,deadline change history not recorded,,,0,,not_extractable

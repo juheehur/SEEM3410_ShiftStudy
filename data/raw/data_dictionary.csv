@@ -1,0 +1,167 @@
+﻿file,column,definition,data_type,unit,source_table_column,calculation,missing_rate
+raw/ad_orders.csv,order_id,개별 광고 제작 건(작가 배정 1건) 익명 ID. OX 접두사 = 배정 해제로 행이 삭제된 건,string,,campaign_matches.id / activity_logs·audit_log,익명 치환,0.0
+raw/ad_orders.csv,campaign_id,캠페인 익명 ID,string,,campaign_matches.campaign_id,익명 치환,0.0307
+raw/ad_orders.csv,advertiser_id,광고주(회사) 익명 ID,string,,campaigns.advertiser_id,익명 치환,0.0307
+raw/ad_orders.csv,creator_id,작가 익명 ID,string,,campaign_matches.creator_id,익명 치환,0.0234
+raw/ad_orders.csv,ad_type,광고 진행 방식(캠페인 모드: matched 매칭형/bid 입찰형/contest 공모전/agency 계정대행/reuse 재사용),category,,campaigns.mode,원본값,0.0307
+raw/ad_orders.csv,content_type,콘텐츠 형식. 계정대행만 기록(carousel/reels). 그 외 모드는 DB에 형식 컬럼이 비어 있음,category,,agency_tracks.format,원본값,0.9898
+raw/ad_orders.csv,page_count,컷(페이지) 수,int,cuts,campaign_matches.cut_count,원본값,0.5512
+raw/ad_orders.csv,created_at,배정 행 생성 시각(= 광고 제작 건 생성),datetime,KST,campaign_matches.created_at,원본값,0.0234
+raw/ad_orders.csv,assigned_at,"작가 배정 시각. 선발/배정 활동 로그가 있으면 그 시각, 없으면 created_at",datetime,KST,activity_logs(campaign.application.select·agency.assign) / campaign_matches.created_at,assigned_at_source 참조,0.0395
+raw/ad_orders.csv,assigned_at_source,assigned_at 원천,category,,,,0.0395
+raw/ad_orders.csv,accepted_at,작가 수락 시각 — DB 미기록(항상 빈 값),datetime,KST,,추출 불가,1.0
+raw/ad_orders.csv,first_submitted_at,최초 결과물 제출(글콘티/그림콘티/완성본/회차 중 가장 이른 제출),datetime,KST,"submissions.submitted_at, agency_episode_versions.submitted_at",min,0.4152
+raw/ad_orders.csv,original_deadline_at,최초 마감 — 마감 변경 이력 미기록(항상 빈 값),datetime,KST,,추출 불가,1.0
+raw/ad_orders.csv,final_deadline_at,"현재(최종) 납품 마감. pa=첫 업로드 기한, asset=납품기한(storyboard_due_at), agency=회차 업로드 기한 최댓값",datetime,KST,creator_uploads.due_at / campaign_matches.* / agency_episode_schedules,final_deadline_source 참조,0.6623
+raw/ad_orders.csv,final_deadline_source,final_deadline_at 원천,category,,,,0.0395
+raw/ad_orders.csv,approved_at,완성본(final) 최종 승인 시각(상태가 Approved 로 바뀐 시각),datetime,KST,"submission_events(to_status=Approved, final)",min,0.5234
+raw/ad_orders.csv,delivered_at,"납품 완료 시각 = min(납품완료 로그, 완성본 최종 승인)",datetime,KST,"activity_logs(campaign.match.complete), approved_at",계산값,0.2836
+raw/ad_orders.csv,published_at,첫 업로드(게시) 시각,datetime,KST,"creator_uploads.posted_at(manjeso_ad), agency_episodes.posted_at",min,0.4415
+raw/ad_orders.csv,last_published_at,마지막 업로드 시각,datetime,KST,같음,max,0.4415
+raw/ad_orders.csv,n_published,업로드 건수,int,count,같음,count,0.0
+raw/ad_orders.csv,status,현재 배정 상태(match_status) 또는 Deleted(unassigned),category,,campaign_matches.status,원본값,0.0
+raw/ad_orders.csv,cancelled_at,취소(배정 해제·삭제) 시각,datetime,KST,"activity_logs(campaign_match.unassigned), audit_log(delete)",min,0.9605
+raw/ad_orders.csv,revision_count,"수정 요청 결정 수(내부+광고주, 계정대행 회차 포함)",int,count,review_sessions,count(result=revision_requested),0.0
+raw/ad_orders.csv,reviewer_id,담당 검수자 — 배정 필드가 없어 내부 결정이 가장 많은 운영자로 계산,string,,review_sessions,최빈값(계산값),0.8611
+raw/ad_orders.csv,delivery_type,납품 방식 pa(작가 계정 게시)/asset(소재 납품),category,,campaign_matches→campaign_items→campaigns.delivery_type,coalesce,0.0395
+raw/ad_orders.csv,display_mode,화면 표시용 모드(동작은 ad_type 기준),category,,campaigns.display_mode,원본값,0.9401
+raw/ad_orders.csv,is_portfolio_task,포트폴리오 과제(0원) 캠페인 여부,bool,,campaigns.name 패턴,계산값(이름은 미추출),0.0395
+raw/ad_orders.csv,applied_at,지원 시각(지원형 모드),datetime,KST,campaign_applications.created_at,원본값,0.3567
+raw/ad_orders.csv,advertiser_confirmed_at,광고주가 작가 배정을 확인한 시각,datetime,KST,campaign_matches.advertiser_confirmed_at,원본값,0.4401
+raw/ad_orders.csv,script_due_at,글콘티 기한(현재값),datetime,KST,campaign_matches.script_due_at,시간 미지정이면 23:59:59,0.7251
+raw/ad_orders.csv,script_due_has_time,글콘티 기한 시각 지정 여부,bool,,campaign_matches.script_due_has_time,,0.0395
+raw/ad_orders.csv,storyboard_due_at,"그림콘티 기한(현재값, asset 은 납품기한)",datetime,KST,campaign_matches.storyboard_due_at,,0.7544
+raw/ad_orders.csv,storyboard_due_has_time,그림콘티 기한 시각 지정 여부,bool,,,,0.0395
+raw/ad_orders.csv,upload_due_at,업로드 기한(현재값),datetime,KST,creator_uploads.due_at(min) / campaign_matches.upload_due_at,,0.8465
+raw/ad_orders.csv,first_script_submitted_at,글콘티 최초 제출,datetime,KST,submissions,min,0.4415
+raw/ad_orders.csv,script_approved_at,글콘티 승인(상태 Approved),datetime,KST,submission_events,min,0.4459
+raw/ad_orders.csv,first_sketch_submitted_at,그림콘티 최초 제출,datetime,KST,submissions,min,0.5015
+raw/ad_orders.csv,sketch_approved_at,그림콘티 승인,datetime,KST,submission_events,min,0.5117
+raw/ad_orders.csv,first_final_submitted_at,완성본 최초 제출,datetime,KST,submissions,min,0.5146
+raw/ad_orders.csv,n_submissions,제출 건수(재제출 포함),int,count,submissions + agency_episode_versions,count,0.0
+raw/ad_orders.csv,started_before_period,2026-07-01 이전에 생성된 건,bool,,campaign_matches.created_at,계산값,0.0
+raw/ad_orders.csv,quality_flags,품질 플래그(| 구분),string,,,README 참조,0.0
+raw/ad_orders.csv,deadline_allowance_at,납기 판정용 허용 마감(pa 정각 지정 업로드는 +유예분),datetime,KST,"creator_uploads.due_at,is_deadline + app_settings",계산값,0.6623
+raw/ad_orders.csv,is_on_time_final,최종 마감 기준 납기 준수(완료 시각 ≤ 허용 마감). 완료·마감 중 하나라도 없으면 빈 값,bool,,,계산값,0.6711
+raw/ad_orders.csv,delay_hours_final,"최종 마감 대비 지연(시간, 준수면 0)",float,hours,,계산값,0.6711
+raw/ad_orders.csv,final_approval_by_bulk,완성본 최종 승인이 일괄확인(staff_confirm_match_all)으로 기록됨 → approved_at·delivered_at 이 실제보다 늦을 수 있음,bool,,activity_logs(confirm_all),계산값,0.0
+raw/ad_orders.csv,is_on_time_final_by_first_final_submission,asset: 완성본 최초 제출 ≤ 납품기한(작가 측 납품 기준). pa 는 빈 값,bool,,,계산값,0.8246
+raw/event_logs.csv,event_id,이벤트 ID(시간순 일련번호),string,,,,0.0
+raw/event_logs.csv,order_id,광고 제작 건 ID(캠페인 단위 이벤트는 빈 값),string,,,익명 치환,0.0527
+raw/event_logs.csv,campaign_id,캠페인 ID,string,,,익명 치환,0.003
+raw/event_logs.csv,event_type,표준 이벤트 명(요청서 명칭 + 추가 명칭). 매핑은 event_type_mapping.csv,category,,,매핑,0.0
+raw/event_logs.csv,raw_event_type,원본 이벤트/상태값,string,,,원본값,0.0
+raw/event_logs.csv,event_at,발생 시각,datetime,KST,,원본값,0.0
+raw/event_logs.csv,stage,script/sketch/final,category,,submissions.submission_type / agency step,,0.4659
+raw/event_logs.csv,stage_ko,글콘티/그림콘티/완성본,category,,,,0.4659
+raw/event_logs.csv,revision_round,"수정 회차(0=최초 제출, 1=첫 재제출…)",int,,,같은 배정·단계(·회차) 내 제출 순번-1,0.4659
+raw/event_logs.csv,episode_no,계정대행 회차 번호,int,,agency_episodes.episode_no,,0.969
+raw/event_logs.csv,submission_ref,"제출물 ID(SUB=submissions, AV=계정대행 버전) — review_sessions 와 연결",string,,,익명 치환,0.4659
+raw/event_logs.csv,actor_id,"수행자 ID(S=운영자, C=작가, AU=광고주 담당자, U=기타)",string,,actor_id/decided_by/…,익명 치환,0.263
+raw/event_logs.csv,actor_role,creator/internal_reviewer/advertiser/system/unknown,category,,"profiles.role, staff_members",계산값,0.0
+raw/event_logs.csv,previous_status,변경 전 상태,string,,,원본값,0.7726
+raw/event_logs.csv,new_status,변경 후 상태,string,,,원본값,0.3813
+raw/event_logs.csv,source,원본 테이블/로그,string,,,,0.0
+raw/event_logs.csv,in_extraction_period,2026-07-01~11-29(KST) 안의 이벤트면 1,int,,,계산값,0.0
+raw/event_logs.csv,quality_flags,품질 플래그,string,,,,0.0
+raw/review_sessions.csv,review_id,검수 결정 1건 ID(결정 없는 제출물은 결과 pending/superseded 로 1행),string,,,,0.0
+raw/review_sessions.csv,order_id,광고 제작 건 ID,string,,,익명 치환,0.0
+raw/review_sessions.csv,submission_ref,검수 대상 제출물 ID,string,,,익명 치환,0.0
+raw/review_sessions.csv,reviewer_id,검수자 ID(일부 결정은 원천에 수행자가 없어 빈 값),string,,submission_events.actor_id / activity_logs.actor_id / agency decided_by,익명 치환,0.3214
+raw/review_sessions.csv,reviewer_type,internal(만화제면소) / advertiser(광고주) / unknown,category,,,계산값,0.0176
+raw/review_sessions.csv,stage,script/sketch/final,category,,,,0.0
+raw/review_sessions.csv,stage_ko,,category,,,,0.0
+raw/review_sessions.csv,episode_no,계정대행 회차,int,,,,0.9552
+raw/review_sessions.csv,revision_round,검수 회차(0=최초 제출물),int,,,,0.0
+raw/review_sessions.csv,submitted_at,검수 대상 제출 시각,datetime,KST,submissions.submitted_at / agency_episode_versions.submitted_at,원본값,0.0
+raw/review_sessions.csv,review_requested_at,검수 요청 시각 = 제출 시각(제출 즉시 운영자·광고주에게 알림 트리거),datetime,KST,같음,원본값,0.0
+raw/review_sessions.csv,review_started_at,검수 시작 — DB 미기록(항상 빈 값),datetime,KST,,추출 불가,1.0
+raw/review_sessions.csv,review_completed_at,검수 결정(승인/수정요청) 시각,datetime,KST,submission_events / submissions.*_approved_at / activity_logs / agency decided_at,원본값(다원천 병합),0.0176
+raw/review_sessions.csv,active_review_minutes,실제 작업시간 — DB 미기록(항상 빈 값),float,minutes,,추출 불가,1.0
+raw/review_sessions.csv,review_result,approved / revision_requested / pending_at_snapshot / superseded_without_decision / approved_without_decision_record,category,,,,0.0
+raw/review_sessions.csv,revision_requested_at,수정 요청 시각(결과=revision_requested),datetime,KST,,= review_completed_at,0.9462
+raw/review_sessions.csv,revision_submitted_at,수정본 재제출 시각(같은 배정·단계의 다음 제출),datetime,KST,submissions,다음 제출,0.9471
+raw/review_sessions.csv,deadline_at,해당 단계 마감(현재값),datetime,KST,deadline_source 참조,,0.5676
+raw/review_sessions.csv,deadline_source,deadline_at 원천,string,,,,0.0448
+raw/review_sessions.csv,campaign_mode,캠페인 모드,category,,campaigns.mode,,0.0
+raw/review_sessions.csv,decision_sources,결정을 확인한 원천(+로 병합),string,,,,0.0
+raw/review_sessions.csv,review_elapsed_minutes,경과시간 = 완료-요청(분). 실제 작업시간 아님,float,minutes,,계산값,0.0176
+raw/review_sessions.csv,revision_turnaround_minutes,작가 수정 소요 = 재제출-수정요청(분),float,minutes,,계산값,0.9471
+raw/review_sessions.csv,quality_flags,품질 플래그,string,,,,0.0
+processed/interarrival_times.csv,submission_ref,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,order_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,campaign_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,stage,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,submission_kind,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,campaign_mode,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,arrival_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/interarrival_times.csv,interarrival_minutes_all,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,0.0007
+processed/interarrival_times.csv,interarrival_minutes_same_stage,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,0.002
+processed/interarrival_times.csv,interarrival_minutes_same_kind,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,0.0013
+processed/interarrival_times.csv,same_campaign_as_previous,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/interarrival_times.csv,batch_within_60min_same_campaign_stage,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/service_times.csv,review_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,order_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,submission_ref,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,reviewer_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.3092
+processed/service_times.csv,reviewer_type,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,stage,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,episode_no,raw 파일에서 계산(README·extract.py 참조),float64,,raw/*,계산값,0.9658
+processed/service_times.csv,revision_round,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/service_times.csv,campaign_mode,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,content_type,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.9658
+processed/service_times.csv,page_count,raw 파일에서 계산(README·extract.py 참조),float64,,raw/*,계산값,0.2576
+processed/service_times.csv,review_requested_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,review_completed_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,review_result,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,review_elapsed_minutes,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,0.0
+processed/service_times.csv,active_review_minutes,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,1.0
+processed/service_times.csv,time_basis,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/service_times.csv,is_bulk_confirm_all,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/service_times.csv,decided_after_closed_or_superseded,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/service_times.csv,use_for_service_time,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/revision_times.csv,review_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,order_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,submission_ref,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,reviewer_id,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,reviewer_type,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,stage,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,episode_no,raw 파일에서 계산(README·extract.py 참조),float64,,raw/*,계산값,0.904
+processed/revision_times.csv,revision_round,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/revision_times.csv,campaign_mode,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,revision_requested_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/revision_times.csv,revision_submitted_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.016
+processed/revision_times.csv,revision_turnaround_minutes,raw 파일에서 계산(README·extract.py 참조),float64,minutes,raw/*,계산값,0.016
+processed/revision_times.csv,quality_flags,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.96
+processed/revision_times.csv,resubmitted,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,date,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,new_orders,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,script_new_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,script_resub_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,sketch_new_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,sketch_resub_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,final_new_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,final_resub_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,agency_submissions,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,submissions_total,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,review_decisions_total,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,review_decisions_excl_bulk,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,approvals,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,revision_requests,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,published,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,orders_final_approved,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,orders_delivered,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,orders_cancelled,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/daily_arrivals.csv,review_queue_at_last_hour,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/baseline_performance.csv,metric,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/baseline_performance.csv,value,raw 파일에서 계산(README·extract.py 참조),float64,,raw/*,계산값,0.0702
+processed/baseline_performance.csv,unit,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/baseline_performance.csv,formula,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0351
+processed/baseline_performance.csv,numerator,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.2456
+processed/baseline_performance.csv,denominator,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.1053
+processed/baseline_performance.csv,sample_size,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/baseline_performance.csv,exclusions,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.4561
+processed/baseline_performance.csv,status,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/queue_length_hourly.csv,hour_at,raw 파일에서 계산(README·extract.py 참조),str,,raw/*,계산값,0.0
+processed/queue_length_hourly.csv,queue_awaiting_any_decision,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0
+processed/queue_length_hourly.csv,queue_awaiting_internal_decision,raw 파일에서 계산(README·extract.py 참조),int64,,raw/*,계산값,0.0

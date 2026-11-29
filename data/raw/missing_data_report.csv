@@ -1,0 +1,62 @@
+file,column,rows,missing,missing_rate,reason
+raw/ad_orders.csv,campaign_id,684,21,0.0307,해당 없음/미발생
+raw/ad_orders.csv,advertiser_id,684,21,0.0307,해당 없음/미발생
+raw/ad_orders.csv,creator_id,684,16,0.0234,해당 없음/미발생
+raw/ad_orders.csv,ad_type,684,21,0.0307,해당 없음/미발생
+raw/ad_orders.csv,content_type,684,677,0.9898,계정대행 외 모드는 형식 컬럼이 비어 있음
+raw/ad_orders.csv,page_count,684,377,0.5512,해당 없음/미발생
+raw/ad_orders.csv,created_at,684,16,0.0234,해당 없음/미발생
+raw/ad_orders.csv,assigned_at,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,assigned_at_source,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,accepted_at,684,684,1.0,DB 미기록
+raw/ad_orders.csv,first_submitted_at,684,284,0.4152,해당 없음/미발생
+raw/ad_orders.csv,original_deadline_at,684,684,1.0,마감 변경 이력 미기록
+raw/ad_orders.csv,final_deadline_at,684,453,0.6623,해당 없음/미발생
+raw/ad_orders.csv,final_deadline_source,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,approved_at,684,358,0.5234,완성본 승인 전/검수 없는 모드(contest·reuse)/완성본 없이 게시
+raw/ad_orders.csv,delivered_at,684,194,0.2836,해당 없음/미발생
+raw/ad_orders.csv,published_at,684,302,0.4415,해당 없음/미발생
+raw/ad_orders.csv,last_published_at,684,302,0.4415,해당 없음/미발생
+raw/ad_orders.csv,cancelled_at,684,657,0.9605,취소(삭제)된 건만 값
+raw/ad_orders.csv,reviewer_id,684,589,0.8611,원천에 수행자 미기록(submissions.*_approved_at 단독) 또는 결정 없음
+raw/ad_orders.csv,delivery_type,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,display_mode,684,643,0.9401,해당 없음/미발생
+raw/ad_orders.csv,is_portfolio_task,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,applied_at,684,244,0.3567,해당 없음/미발생
+raw/ad_orders.csv,advertiser_confirmed_at,684,301,0.4401,해당 없음/미발생
+raw/ad_orders.csv,script_due_at,684,496,0.7251,해당 없음/미발생
+raw/ad_orders.csv,script_due_has_time,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,storyboard_due_at,684,516,0.7544,해당 없음/미발생
+raw/ad_orders.csv,storyboard_due_has_time,684,27,0.0395,해당 없음/미발생
+raw/ad_orders.csv,upload_due_at,684,579,0.8465,해당 없음/미발생
+raw/ad_orders.csv,first_script_submitted_at,684,302,0.4415,해당 없음/미발생
+raw/ad_orders.csv,script_approved_at,684,305,0.4459,해당 없음/미발생
+raw/ad_orders.csv,first_sketch_submitted_at,684,343,0.5015,해당 없음/미발생
+raw/ad_orders.csv,sketch_approved_at,684,350,0.5117,해당 없음/미발생
+raw/ad_orders.csv,first_final_submitted_at,684,352,0.5146,해당 없음/미발생
+raw/ad_orders.csv,deadline_allowance_at,684,453,0.6623,해당 없음/미발생
+raw/ad_orders.csv,is_on_time_final,684,459,0.6711,해당 없음/미발생
+raw/ad_orders.csv,delay_hours_final,684,459,0.6711,해당 없음/미발생
+raw/ad_orders.csv,is_on_time_final_by_first_final_submission,684,564,0.8246,해당 없음/미발생
+raw/event_logs.csv,order_id,7231,381,0.0527,해당 없음/미발생
+raw/event_logs.csv,campaign_id,7231,22,0.003,해당 없음/미발생
+raw/event_logs.csv,stage,7231,3369,0.4659,해당 없음/미발생
+raw/event_logs.csv,stage_ko,7231,3369,0.4659,해당 없음/미발생
+raw/event_logs.csv,revision_round,7231,3369,0.4659,해당 없음/미발생
+raw/event_logs.csv,episode_no,7231,7007,0.969,해당 없음/미발생
+raw/event_logs.csv,submission_ref,7231,3369,0.4659,해당 없음/미발생
+raw/event_logs.csv,actor_id,7231,1902,0.263,해당 없음/미발생
+raw/event_logs.csv,previous_status,7231,5587,0.7726,해당 없음/미발생
+raw/event_logs.csv,new_status,7231,2757,0.3813,해당 없음/미발생
+raw/review_sessions.csv,reviewer_id,2324,747,0.3214,원천에 수행자 미기록(submissions.*_approved_at 단독) 또는 결정 없음
+raw/review_sessions.csv,reviewer_type,2324,41,0.0176,해당 없음/미발생
+raw/review_sessions.csv,episode_no,2324,2220,0.9552,해당 없음/미발생
+raw/review_sessions.csv,review_started_at,2324,2324,1.0,DB 미기록
+raw/review_sessions.csv,review_completed_at,2324,41,0.0176,해당 없음/미발생
+raw/review_sessions.csv,active_review_minutes,2324,2324,1.0,DB 미기록
+raw/review_sessions.csv,revision_requested_at,2324,2199,0.9462,해당 없음/미발생
+raw/review_sessions.csv,revision_submitted_at,2324,2201,0.9471,해당 없음/미발생
+raw/review_sessions.csv,deadline_at,2324,1319,0.5676,해당 없음/미발생
+raw/review_sessions.csv,deadline_source,2324,104,0.0448,해당 없음/미발생
+raw/review_sessions.csv,review_elapsed_minutes,2324,41,0.0176,해당 없음/미발생
+raw/review_sessions.csv,revision_turnaround_minutes,2324,2201,0.9471,해당 없음/미발생

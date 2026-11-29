@@ -1,0 +1,18 @@
+﻿table,step,rule,removed,remaining
+service_times (review time),0,all rows,0,2324
+service_times (review time),1,decision recorded,41,2283
+service_times (review time),2,review mode (not contest/reuse),152,2131
+service_times (review time),3,requested in period,7,2124
+service_times (review time),4,not decided on an old version / after approval,189,1935
+service_times (review time),5,not a bulk confirm (recorded late),251,1684
+service_times (review time),6,not under 1 minute (accidental / instant click),97,1587
+service_times (review time),7,not over 14 days (missed click),17,1570
+revision_decisions (revision probability),0,all rows,0,2324
+revision_decisions (revision probability),1,decision recorded,41,2283
+revision_decisions (revision probability),2,review mode (not contest/reuse),152,2131
+revision_decisions (revision probability),3,requested in period,7,2124
+revision_decisions (revision probability),4,not decided on an old version / after approval,189,1935
+revision_times (creator rework),0,all rows,0,125
+revision_times (creator rework),1,resubmitted,2,123
+revision_times (creator rework),2,at least 1 minute,4,119
+revision_times (creator rework),3,at most 14 days,2,117
